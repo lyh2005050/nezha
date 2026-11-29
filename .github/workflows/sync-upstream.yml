@@ -1,0 +1,43 @@
+name: Sync upstream
+
+# 每天定时检查上游 nezhahq/nezha，把上游新版自动合并到本 fork。
+# 本地定制（粉色皮肤 / 简体中文）通过 merge 保留；若与上游改动冲突，
+# 本工作流会中止并标红告警，需人工在本地解决，不会强推覆盖本地改动。
+
+on:
+  schedule:
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch upstream
+        run: |
+          git remote add upstream https://github.com/nezhahq/nezha.git
+          git fetch upstream master
+
+      - name: Merge upstream and push
+        run: |
+          git checkout master
+          if git merge upstream/master --no-edit; then
+            git push origin master
+          else
+            git merge --abort
+            echo "::error::与上游 nezhahq/nezha 合并出现冲突，请在本地解决后再同步"
+            exit 1
+          fi
