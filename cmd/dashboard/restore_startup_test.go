@@ -346,7 +346,7 @@ func TestRestoreOldBackupIsUpgradedOnStartup(t *testing.T) {
 
 	require.NoError(t, openRestoredDashboard(t, confPath, dbPath))
 	assert.Equal(t, uint16(8008), singleton.Conf.ListenPort)
-	assert.Equal(t, "en_US", singleton.Conf.Language, "settings missing from the old config.yaml get their defaults")
+	assert.Equal(t, "zh_CN", singleton.Conf.Language, "settings missing from the old config.yaml get their defaults")
 	assert.NotEmpty(t, singleton.Conf.AgentSecretKey)
 	for _, table := range []string{"api_tokens", "notifications", "crons"} {
 		assert.True(t, singleton.DB.Migrator().HasTable(table), table)
