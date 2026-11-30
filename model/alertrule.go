@@ -163,10 +163,10 @@ type AlertRule struct {
 	Name                   string   `json:"name"`
 	RulesRaw               string   `json:"-"`
 	Enable                 *bool    `json:"enable,omitempty"`
-	TriggerMode            uint8    `gorm:"default:0" json:"trigger_mode"` // 触发模式: 0-始终触发(默认) 1-单次触发
-	NotificationGroupID    uint64   `json:"notification_group_id"`         // 该报警规则所在的通知组
-	LogicOp                uint8    `gorm:"default:0" json:"logic_op,omitempty"`        // 规则间组合: 0=AND 1=OR
-	RecoveryCooldown       uint64   `json:"recovery_cooldown,omitempty"`                  // 恢复通知静默秒数(预留)
+	TriggerMode            uint8    `gorm:"default:0" json:"trigger_mode"`       // 触发模式: 0-始终触发(默认) 1-单次触发
+	NotificationGroupID    uint64   `json:"notification_group_id"`               // 该报警规则所在的通知组
+	LogicOp                uint8    `gorm:"default:0" json:"logic_op,omitempty"` // 规则间组合: 0=AND 1=OR
+	RecoveryCooldown       uint64   `json:"recovery_cooldown,omitempty"`         // 恢复通知静默秒数(预留)
 	FailTriggerTasksRaw    string   `gorm:"default:'[]'" json:"-"`
 	RecoverTriggerTasksRaw string   `gorm:"default:'[]'" json:"-"`
 	Rules                  []*Rule  `gorm:"-" json:"rules"`

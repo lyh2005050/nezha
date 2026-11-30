@@ -66,10 +66,10 @@ type HostState struct {
 	GPUs           []GPUStat           `json:"gpus,omitempty"`
 
 	// 以下为预留扩展指标，当前 proto/agent 尚未上报，后端先落结构与透传位。
-	Partitions   []DiskPartition  `json:"partitions,omitempty"`
+	Partitions    []DiskPartition `json:"partitions,omitempty"`
 	NetInterfaces []NetInterface  `json:"net_interfaces,omitempty"`
-	Containers   []ContainerStat  `json:"containers,omitempty"`
-	PowerWatts   float64          `json:"power_watts,omitempty"`
+	Containers    []ContainerStat `json:"containers,omitempty"`
+	PowerWatts    float64         `json:"power_watts,omitempty"`
 }
 
 // GPUStat carries per-card figures, index-aligned with Host.GPU. Memory is in

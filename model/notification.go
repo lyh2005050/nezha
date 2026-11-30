@@ -62,10 +62,10 @@ type Notification struct {
 	// 专用渠道配置：ChannelType=ChannelCustom 时走原通用 Webhook。
 	// ChannelToken 存 bot token / 应用密钥 / 邮箱授权码；ChannelTarget 存
 	// chat_id / 话题 / 收件人 / 设备标识；ChannelExtra 存渠道附加参数（JSON）。
-	ChannelType  uint8  `json:"channel_type,omitempty"`
-	ChannelToken string `gorm:"type:longtext" json:"channel_token,omitempty"`
+	ChannelType   uint8  `json:"channel_type,omitempty"`
+	ChannelToken  string `gorm:"type:longtext" json:"channel_token,omitempty"`
 	ChannelTarget string `gorm:"type:longtext" json:"channel_target,omitempty"`
-	ChannelExtra string `gorm:"type:longtext" json:"channel_extra,omitempty"`
+	ChannelExtra  string `gorm:"type:longtext" json:"channel_extra,omitempty"`
 }
 
 func (ns *NotificationServerBundle) reqURL(message string) string {

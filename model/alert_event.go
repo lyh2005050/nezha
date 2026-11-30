@@ -19,12 +19,12 @@ const (
 // Level=recovery 的记录，便于在时间线上区分触发与恢复两个动作。
 type AlertEvent struct {
 	Common
-	RuleID      uint64     `gorm:"index" json:"rule_id"`
-	ServerID    uint64     `gorm:"index" json:"server_id"`
-	ServerName  string     `json:"server_name"`
-	Level       string     `gorm:"index" json:"level"`
-	Status      string     `gorm:"index" json:"status"`
-	Message     string     `gorm:"type:longtext" json:"message"`
-	Detail      string     `gorm:"type:longtext" json:"detail,omitempty"`
-	ResolvedAt  *time.Time `json:"resolved_at,omitempty"`
+	RuleID     uint64     `gorm:"index" json:"rule_id"`
+	ServerID   uint64     `gorm:"index" json:"server_id"`
+	ServerName string     `json:"server_name"`
+	Level      string     `gorm:"index" json:"level"`
+	Status     string     `gorm:"index" json:"status"`
+	Message    string     `gorm:"type:longtext" json:"message"`
+	Detail     string     `gorm:"type:longtext" json:"detail,omitempty"`
+	ResolvedAt *time.Time `json:"resolved_at,omitempty"`
 }
