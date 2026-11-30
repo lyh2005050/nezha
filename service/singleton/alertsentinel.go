@@ -405,6 +405,7 @@ func checkStatusForServer(alert *model.AlertRule, server *model.Server) {
 			message := fmt.Sprintf("[%s] %s(%s) %s", Localizer.T("Incident"),
 				server.Name, IPDesensitize(server.GeoIP.IP.Join()), alert.Name)
 			startAlertDelivery(alert, &curServer, message, NotificationMuteLabel.ServerIncident(server.ID, alert.ID), alertDeliveryIncident)
+			recordAlertIncident(alert, &curServer, message)
 		}
 		if shouldRunAlertFailTasks(alert.TriggerMode, newIncident) {
 			go CronShared.SendTriggerTasks(alert.FailTriggerTasks, curServer.ID, alert.UserID)
@@ -416,7 +417,53 @@ func checkStatusForServer(alert *model.AlertRule, server *model.Server) {
 				server.Name, IPDesensitize(server.GeoIP.IP.Join()), alert.Name)
 			go CronShared.SendTriggerTasks(alert.RecoverTriggerTasks, curServer.ID, alert.UserID)
 			startAlertDelivery(alert, &curServer, message, NotificationMuteLabel.ServerIncidentResolved(server.ID, alert.ID), alertDeliveryRecovery)
+			recordAlertRecovery(alert, &curServer, message)
 		}
 		alertsPrevState[alert.ID][server.ID] = _RuleCheckPass
+	}
+}
+
+// recordAlertIncident 落库一条触发事件。落库失败只记日志，不影响告警主流程。
+func recordAlertIncident(alert *model.AlertRule, server *model.Server, message string) {
+	if DB == nil || alert == nil || server == nil {
+		return
+	}
+	evt := model.AlertEvent{
+		RuleID:     alert.ID,
+		ServerID:   server.ID,
+		ServerName: server.Name,
+		Level:      model.AlertLevelIncident,
+		Status:     model.AlertStatusActive,
+		Message:    message,
+	}
+	evt.UserID = alert.UserID
+	if err := DB.Create(&evt).Error; err != nil {
+		log.Printf("NEZHA>> record alert incident failed: %v", err)
+	}
+}
+
+// recordAlertRecovery 关闭同规则同服务器仍活跃的事件，并落库一条恢复记录。
+func recordAlertRecovery(alert *model.AlertRule, server *model.Server, message string) {
+	if DB == nil || alert == nil || server == nil {
+		return
+	}
+	now := time.Now()
+	if err := DB.Model(&model.AlertEvent{}).
+		Where("rule_id = ? AND server_id = ? AND status = ?", alert.ID, server.ID, model.AlertStatusActive).
+		Updates(map[string]any{"status": model.AlertStatusResolved, "resolved_at": now}).Error; err != nil {
+		log.Printf("NEZHA>> resolve alert events failed: %v", err)
+	}
+	evt := model.AlertEvent{
+		RuleID:     alert.ID,
+		ServerID:   server.ID,
+		ServerName: server.Name,
+		Level:      model.AlertLevelRecovery,
+		Status:     model.AlertStatusResolved,
+		Message:    message,
+		ResolvedAt: &now,
+	}
+	evt.UserID = alert.UserID
+	if err := DB.Create(&evt).Error; err != nil {
+		log.Printf("NEZHA>> record alert recovery failed: %v", err)
 	}
 }

@@ -39,6 +39,7 @@ func listNotification(c *gin.Context) ([]*model.Notification, error) {
 		n.URL = ""
 		n.RequestHeader = ""
 		n.RequestBody = ""
+		n.ChannelToken = ""
 	}
 	return notifications, nil
 }
@@ -68,6 +69,10 @@ func createNotification(c *gin.Context) (uint64, error) {
 	n.RequestHeader = nf.RequestHeader
 	n.RequestBody = nf.RequestBody
 	n.URL = nf.URL
+	n.ChannelType = nf.ChannelType
+	n.ChannelToken = nf.ChannelToken
+	n.ChannelTarget = nf.ChannelTarget
+	n.ChannelExtra = nf.ChannelExtra
 	verifyTLS := nf.VerifyTLS
 	n.VerifyTLS = &verifyTLS
 	formatMetricUnits := nf.FormatMetricUnits
@@ -128,6 +133,16 @@ func updateNotification(c *gin.Context) (any, error) {
 	n.Name = nf.Name
 	n.RequestMethod = nf.RequestMethod
 	n.RequestType = nf.RequestType
+	n.ChannelType = nf.ChannelType
+	if nf.ChannelToken != "" {
+		n.ChannelToken = nf.ChannelToken
+	}
+	if nf.ChannelTarget != "" {
+		n.ChannelTarget = nf.ChannelTarget
+	}
+	if nf.ChannelExtra != "" {
+		n.ChannelExtra = nf.ChannelExtra
+	}
 	verifyTLS := nf.VerifyTLS
 	n.VerifyTLS = &verifyTLS
 	formatMetricUnits := nf.FormatMetricUnits

@@ -190,6 +190,7 @@ func routers(r *gin.Engine, frontendDist fs.FS) {
 	auth.POST("/alert-rule", restScopeMiddleware(model.ScopeAlertRuleWrite), commonHandler(createAlertRule))
 	auth.PATCH("/alert-rule/:id", restScopeMiddleware(model.ScopeAlertRuleWrite), commonHandler(updateAlertRule))
 	auth.POST("/batch-delete/alert-rule", restScopeMiddleware(model.ScopeAlertRuleDelete), commonHandler(batchDeleteAlertRule))
+	auth.GET("/alert-event", restScopeMiddleware(model.ScopeAlertRuleRead), listHandler(listAlertEvent))
 
 	auth.GET("/cron", restScopeMiddleware(model.ScopeCronRead), listHandler(listCron))
 	auth.POST("/cron", restScopeMiddleware(model.ScopeCronWrite), commonHandler(createCron))

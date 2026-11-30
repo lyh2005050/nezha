@@ -18,6 +18,33 @@ type SensorTemperature struct {
 	Temperature float64
 }
 
+// DiskPartition 单分区用量与 inode（预留，待 agent 扩展上报）。
+type DiskPartition struct {
+	Mount      string `json:"mount"`
+	Used       uint64 `json:"used,omitempty"`
+	Total      uint64 `json:"total,omitempty"`
+	InodeUsed  uint64 `json:"inode_used,omitempty"`
+	InodeTotal uint64 `json:"inode_total,omitempty"`
+}
+
+// NetInterface 网卡统计与丢包（预留）。
+type NetInterface struct {
+	Name     string `json:"name"`
+	BytesIn  uint64 `json:"bytes_in,omitempty"`
+	BytesOut uint64 `json:"bytes_out,omitempty"`
+	DropIn   uint64 `json:"drop_in,omitempty"`
+	DropOut  uint64 `json:"drop_out,omitempty"`
+}
+
+// ContainerStat 容器概览（预留）。
+type ContainerStat struct {
+	Name    string  `json:"name"`
+	Image   string  `json:"image,omitempty"`
+	Status  string  `json:"status,omitempty"`
+	CPU     float64 `json:"cpu,omitempty"`
+	MemUsed uint64  `json:"mem_used,omitempty"`
+}
+
 type HostState struct {
 	CPU            float64             `json:"cpu,omitempty"`
 	MemUsed        uint64              `json:"mem_used,omitempty"`
@@ -37,6 +64,12 @@ type HostState struct {
 	Temperatures   []SensorTemperature `json:"temperatures,omitempty"`
 	GPU            []float64           `json:"gpu,omitempty"`
 	GPUs           []GPUStat           `json:"gpus,omitempty"`
+
+	// 以下为预留扩展指标，当前 proto/agent 尚未上报，后端先落结构与透传位。
+	Partitions   []DiskPartition  `json:"partitions,omitempty"`
+	NetInterfaces []NetInterface  `json:"net_interfaces,omitempty"`
+	Containers   []ContainerStat  `json:"containers,omitempty"`
+	PowerWatts   float64          `json:"power_watts,omitempty"`
 }
 
 // GPUStat carries per-card figures, index-aligned with Host.GPU. Memory is in

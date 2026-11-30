@@ -485,6 +485,9 @@ func cloneHostState(state *HostState) *HostState {
 	clone := *state
 	clone.GPU = slices.Clone(state.GPU)
 	clone.Temperatures = slices.Clone(state.Temperatures)
+	clone.Partitions = slices.Clone(state.Partitions)
+	clone.NetInterfaces = slices.Clone(state.NetInterfaces)
+	clone.Containers = slices.Clone(state.Containers)
 	return &clone
 }
 

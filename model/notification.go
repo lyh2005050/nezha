@@ -22,6 +22,21 @@ const (
 	NotificationRequestTypeForm
 )
 
+// 专用通知渠道类型。ChannelCustom 保留原通用 Webhook 行为，兼容历史数据。
+const (
+	ChannelCustom uint8 = iota
+	ChannelTelegram
+	ChannelBark
+	ChannelNtfy
+	ChannelGotify
+	ChannelServerChan
+	ChannelDingTalk
+	ChannelFeishu
+	ChannelWeCom
+	ChannelDiscord
+	ChannelSMTP
+)
+
 const (
 	_ = iota
 	NotificationRequestMethodGET
@@ -44,6 +59,13 @@ type Notification struct {
 	RequestBody       string `json:"request_body" gorm:"type:longtext"`
 	VerifyTLS         *bool  `json:"verify_tls,omitempty"`
 	FormatMetricUnits *bool  `json:"format_metric_units,omitempty"`
+	// 专用渠道配置：ChannelType=ChannelCustom 时走原通用 Webhook。
+	// ChannelToken 存 bot token / 应用密钥 / 邮箱授权码；ChannelTarget 存
+	// chat_id / 话题 / 收件人 / 设备标识；ChannelExtra 存渠道附加参数（JSON）。
+	ChannelType  uint8  `json:"channel_type,omitempty"`
+	ChannelToken string `gorm:"type:longtext" json:"channel_token,omitempty"`
+	ChannelTarget string `gorm:"type:longtext" json:"channel_target,omitempty"`
+	ChannelExtra string `gorm:"type:longtext" json:"channel_extra,omitempty"`
 }
 
 func (ns *NotificationServerBundle) reqURL(message string) string {
@@ -167,6 +189,11 @@ func (ns *NotificationServerBundle) Send(message string) error {
 func (ns *NotificationServerBundle) SendContext(ctx context.Context, message string) error {
 	n := ns.Notification
 	verifyTLS := n.VerifyTLS != nil && *n.VerifyTLS
+
+	// 专用渠道走内置适配器；ChannelCustom 保留原通用 Webhook 模板行为。
+	if n.ChannelType != ChannelCustom {
+		return ns.sendChannel(ctx, message, verifyTLS)
+	}
 
 	reqBody, err := ns.reqBody(message)
 	if err != nil {

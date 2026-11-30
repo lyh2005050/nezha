@@ -61,6 +61,8 @@ func createAlertRule(c *gin.Context) (uint64, error) {
 	r.FailTriggerTasks = arf.FailTriggerTasks
 	r.RecoverTriggerTasks = arf.RecoverTriggerTasks
 	r.NotificationGroupID = arf.NotificationGroupID
+	r.LogicOp = arf.LogicOp
+	r.RecoveryCooldown = arf.RecoveryCooldown
 	enable := arf.Enable
 	r.TriggerMode = arf.TriggerMode
 	r.Enable = &enable
@@ -115,6 +117,8 @@ func updateAlertRule(c *gin.Context) (any, error) {
 	r.FailTriggerTasks = arf.FailTriggerTasks
 	r.RecoverTriggerTasks = arf.RecoverTriggerTasks
 	r.NotificationGroupID = arf.NotificationGroupID
+	r.LogicOp = arf.LogicOp
+	r.RecoveryCooldown = arf.RecoveryCooldown
 	enable := arf.Enable
 	r.TriggerMode = arf.TriggerMode
 	r.Enable = &enable

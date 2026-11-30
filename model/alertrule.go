@@ -135,6 +135,29 @@ const (
 	ModeOnetimeTrigger = 1
 )
 
+// 规则间组合逻辑
+const (
+	LogicOpAnd uint8 = iota // 所有条件满足才通过（默认，现状语义）
+	LogicOpOr               // 任一条件满足即通过
+)
+
+// AlertRule 组合聚合：AND 要求所有规则通过；OR 任一通过即通过。
+// unknown 条件（known=false）由调用方在时序/单点评估中单独处理，不参与布尔聚合。
+func (r *AlertRule) AggregatePassed(points []bool) bool {
+	if r == nil {
+		return true
+	}
+	if r.LogicOp == LogicOpOr {
+		return slices.Contains(points, true)
+	}
+	for _, p := range points {
+		if !p {
+			return false
+		}
+	}
+	return true
+}
+
 type AlertRule struct {
 	Common
 	Name                   string   `json:"name"`
@@ -142,6 +165,8 @@ type AlertRule struct {
 	Enable                 *bool    `json:"enable,omitempty"`
 	TriggerMode            uint8    `gorm:"default:0" json:"trigger_mode"` // 触发模式: 0-始终触发(默认) 1-单次触发
 	NotificationGroupID    uint64   `json:"notification_group_id"`         // 该报警规则所在的通知组
+	LogicOp                uint8    `gorm:"default:0" json:"logic_op,omitempty"`        // 规则间组合: 0=AND 1=OR
+	RecoveryCooldown       uint64   `json:"recovery_cooldown,omitempty"`                  // 恢复通知静默秒数(预留)
 	FailTriggerTasksRaw    string   `gorm:"default:'[]'" json:"-"`
 	RecoverTriggerTasksRaw string   `gorm:"default:'[]'" json:"-"`
 	Rules                  []*Rule  `gorm:"-" json:"rules"`

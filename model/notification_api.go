@@ -10,4 +10,8 @@ type NotificationForm struct {
 	VerifyTLS         bool   `json:"verify_tls,omitempty" validate:"optional"`
 	SkipCheck         bool   `json:"skip_check,omitempty" validate:"optional"`
 	FormatMetricUnits bool   `json:"format_metric_units,omitempty" validate:"optional"`
+	ChannelType       uint8  `json:"channel_type,omitempty"`
+	ChannelToken      string `json:"channel_token,omitempty"`
+	ChannelTarget     string `json:"channel_target,omitempty"`
+	ChannelExtra      string `json:"channel_extra,omitempty"`
 }

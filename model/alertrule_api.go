@@ -7,5 +7,7 @@ type AlertRuleForm struct {
 	RecoverTriggerTasks []uint64 `json:"recover_trigger_tasks"` // 恢复时触发的任务id
 	NotificationGroupID uint64   `json:"notification_group_id"`
 	TriggerMode         uint8    `json:"trigger_mode" default:"0"`
+	LogicOp             uint8    `json:"logic_op,omitempty"`
+	RecoveryCooldown    uint64   `json:"recovery_cooldown,omitempty"`
 	Enable              bool     `json:"enable" validate:"optional"`
 }
