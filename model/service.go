@@ -336,8 +336,8 @@ func skipServersTrueIDs(skip map[uint64]bool) []uint64 {
 // CronSpec 返回服务监控请求间隔对应的 cron 表达式
 func (m *Service) CronSpec() string {
 	if m.Duration == 0 {
-		// 默认间隔 30 秒
-		m.Duration = 30
+		// 默认间隔 1 秒
+		m.Duration = 1
 	}
 	return fmt.Sprintf("@every %ds", m.Duration)
 }
