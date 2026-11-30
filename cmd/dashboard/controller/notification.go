@@ -179,6 +179,44 @@ func updateNotification(c *gin.Context) (any, error) {
 	return nil, nil
 }
 
+// Test notification: send a one-off test message through the saved channel without
+// touching the database. Used by the management UI's manual "send test" button.
+// @Summary Test notification
+// @Security BearerAuth
+// @Schemes
+// @Description Test notification
+// @Tags auth required
+// @Param id path uint true "Notification ID"
+// @Produce json
+// @Success 200 {object} model.CommonResponse[any]
+// @Router /notification/{id}/test [post]
+func testNotification(c *gin.Context) (any, error) {
+	idStr := c.Param("id")
+	id, err := strconv.ParseUint(idStr, 10, 64)
+	if err != nil {
+		return nil, err
+	}
+
+	var n model.Notification
+	if err := singleton.DB.First(&n, id).Error; err != nil {
+		return nil, singleton.Localizer.ErrorT("notification id %d does not exist", id)
+	}
+
+	if !n.HasPermission(c) {
+		return nil, singleton.Localizer.ErrorT("permission denied")
+	}
+
+	ns := model.NotificationServerBundle{
+		Notification: &n,
+		Server:       nil,
+		Loc:          singleton.Loc,
+	}
+	if err := ns.Send(singleton.Localizer.T("a test message")); err != nil {
+		return nil, err
+	}
+	return nil, nil
+}
+
 // Batch delete notifications
 // @Summary Batch delete notifications
 // @Security BearerAuth
