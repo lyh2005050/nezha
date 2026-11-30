@@ -29,7 +29,7 @@ func (r *AlertRule) CheckTimed(points []TimedAlertPoint, now time.Time) (known, 
 	if r == nil || len(r.Rules) == 0 {
 		return false, false
 	}
-	allFailed := true
+	results := make([]bool, 0, len(r.Rules))
 	for index, rule := range r.Rules {
 		if rule == nil || !rule.IsSupportedType() {
 			return false, false
@@ -38,11 +38,9 @@ func (r *AlertRule) CheckTimed(points []TimedAlertPoint, now time.Time) (known, 
 		if !ruleKnown {
 			return false, false
 		}
-		if rulePassed {
-			allFailed = false
-		}
+		results = append(results, rulePassed)
 	}
-	return true, !allFailed
+	return true, r.AggregatePassed(results)
 }
 
 func (rule *Rule) checkTimed(points []TimedAlertPoint, index int, now time.Time) (known, passed bool) {

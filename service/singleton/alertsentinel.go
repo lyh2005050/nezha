@@ -31,6 +31,7 @@ var (
 	alertsStore                   map[uint64]map[uint64][]model.TimedAlertPoint // distinct reports per alert/server
 	alertsPrevState               map[uint64]map[uint64]uint8                   // [alert_id][server_id] -> 对应报警规则的上一次报警状态
 	alertsLastMetricSeq           map[uint64]map[uint64]uint64                  // last distinct Agent metric report per alert/server
+	alertsIncidentAt              map[uint64]map[uint64]time.Time              // [alert_id][server_id] -> 最近一次进入告警的时间，用于恢复静默期判断
 	AlertsCycleTransferStatsStore map[uint64]*model.CycleTransferStats          // [alert_id] -> 对应报警规则的周期流量统计
 	alertDeliveryMu               sync.Mutex
 	alertDeliveries               map[uint64]map[uint64]*alertDeliveryEntry
@@ -218,6 +219,7 @@ func AlertSentinelStart() {
 	alertsStore = make(map[uint64]map[uint64][]model.TimedAlertPoint)
 	alertsPrevState = make(map[uint64]map[uint64]uint8)
 	alertsLastMetricSeq = make(map[uint64]map[uint64]uint64)
+	alertsIncidentAt = make(map[uint64]map[uint64]time.Time)
 	AlertsCycleTransferStatsStore = make(map[uint64]*model.CycleTransferStats)
 	AlertsLock.Lock()
 	if err := DB.Find(&Alerts).Error; err != nil {
@@ -231,6 +233,7 @@ func AlertSentinelStart() {
 		alertsStore[alert.ID] = make(map[uint64][]model.TimedAlertPoint)
 		alertsPrevState[alert.ID] = make(map[uint64]uint8)
 		alertsLastMetricSeq[alert.ID] = make(map[uint64]uint64)
+		alertsIncidentAt[alert.ID] = make(map[uint64]time.Time)
 		if !alert.IsSafeToEvaluate() {
 			log.Printf("NEZHA>> Skipping invalid alert rule %d loaded from database", alert.ID)
 			continue
@@ -263,6 +266,7 @@ func OnRefreshOrAddAlert(alert *model.AlertRule) {
 	delete(alertsStore, alert.ID)
 	delete(alertsPrevState, alert.ID)
 	delete(alertsLastMetricSeq, alert.ID)
+	delete(alertsIncidentAt, alert.ID)
 	var isEdit bool
 	for i := range Alerts {
 		if Alerts[i].ID == alert.ID {
@@ -276,6 +280,7 @@ func OnRefreshOrAddAlert(alert *model.AlertRule) {
 	alertsStore[alert.ID] = make(map[uint64][]model.TimedAlertPoint)
 	alertsPrevState[alert.ID] = make(map[uint64]uint8)
 	alertsLastMetricSeq[alert.ID] = make(map[uint64]uint64)
+	alertsIncidentAt[alert.ID] = make(map[uint64]time.Time)
 	delete(AlertsCycleTransferStatsStore, alert.ID)
 	addCycleTransferStatsInfo(alert)
 }
@@ -288,6 +293,7 @@ func OnDeleteAlert(id []uint64) {
 		delete(alertsStore, i)
 		delete(alertsPrevState, i)
 		delete(alertsLastMetricSeq, i)
+		delete(alertsIncidentAt, i)
 		currentAlerts := Alerts[:0]
 		for _, alert := range Alerts {
 			if alert.ID != i {
@@ -402,6 +408,7 @@ func checkStatusForServer(alert *model.AlertRule, server *model.Server) {
 		newIncident := alertsPrevState[alert.ID][server.ID] != _RuleCheckFail
 		if newIncident {
 			alertsPrevState[alert.ID][server.ID] = _RuleCheckFail
+			alertsIncidentAt[alert.ID][server.ID] = time.Now()
 			message := fmt.Sprintf("[%s] %s(%s) %s", Localizer.T("Incident"),
 				server.Name, IPDesensitize(server.GeoIP.IP.Join()), alert.Name)
 			startAlertDelivery(alert, &curServer, message, NotificationMuteLabel.ServerIncident(server.ID, alert.ID), alertDeliveryIncident)
@@ -416,7 +423,16 @@ func checkStatusForServer(alert *model.AlertRule, server *model.Server) {
 			message := fmt.Sprintf("[%s] %s(%s) %s", Localizer.T("Resolved"),
 				server.Name, IPDesensitize(server.GeoIP.IP.Join()), alert.Name)
 			go CronShared.SendTriggerTasks(alert.RecoverTriggerTasks, curServer.ID, alert.UserID)
-			startAlertDelivery(alert, &curServer, message, NotificationMuteLabel.ServerIncidentResolved(server.ID, alert.ID), alertDeliveryRecovery)
+			// 恢复静默期：进入告警后 RecoveryCooldown 秒内恢复，只落时间线、不推送恢复通知，抑制抖动刷屏。
+			suppressRecovery := false
+			if alert.RecoveryCooldown > 0 {
+				if incidentAt, ok := alertsIncidentAt[alert.ID][server.ID]; ok && time.Since(incidentAt) < time.Duration(alert.RecoveryCooldown)*time.Second {
+					suppressRecovery = true
+				}
+			}
+			if !suppressRecovery {
+				startAlertDelivery(alert, &curServer, message, NotificationMuteLabel.ServerIncidentResolved(server.ID, alert.ID), alertDeliveryRecovery)
+			}
 			recordAlertRecovery(alert, &curServer, message)
 		}
 		alertsPrevState[alert.ID][server.ID] = _RuleCheckPass
