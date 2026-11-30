@@ -31,7 +31,7 @@ var (
 	alertsStore                   map[uint64]map[uint64][]model.TimedAlertPoint // distinct reports per alert/server
 	alertsPrevState               map[uint64]map[uint64]uint8                   // [alert_id][server_id] -> 对应报警规则的上一次报警状态
 	alertsLastMetricSeq           map[uint64]map[uint64]uint64                  // last distinct Agent metric report per alert/server
-	alertsIncidentAt              map[uint64]map[uint64]time.Time              // [alert_id][server_id] -> 最近一次进入告警的时间，用于恢复静默期判断
+	alertsIncidentAt              map[uint64]map[uint64]time.Time               // [alert_id][server_id] -> 最近一次进入告警的时间，用于恢复静默期判断
 	AlertsCycleTransferStatsStore map[uint64]*model.CycleTransferStats          // [alert_id] -> 对应报警规则的周期流量统计
 	alertDeliveryMu               sync.Mutex
 	alertDeliveries               map[uint64]map[uint64]*alertDeliveryEntry
