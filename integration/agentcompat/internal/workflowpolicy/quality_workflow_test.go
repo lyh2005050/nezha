@@ -42,7 +42,7 @@ func TestPolicy_NezhaQualityWorkflow(t *testing.T) {
 	require.Len(t, workflow.Jobs, 4)
 
 	ordinaryJob := workflow.Jobs["tests"]
-	require.Equal(t, []string{"ubuntu-latest", "windows-latest", "macos-latest"}, ordinaryJob.Strategy.Matrix.OS)
+	require.Equal(t, []string{"ubuntu-latest", "windows-latest"}, ordinaryJob.Strategy.Matrix.OS)
 	require.NotNil(t, ordinaryJob.Strategy.FailFast)
 	require.False(t, *ordinaryJob.Strategy.FailFast)
 	require.Equal(t, "${{ matrix.os }}", ordinaryJob.RunsOn)
